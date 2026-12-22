@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>存款预算 · 方案对比</title>
+<style>
+:root{
+  --paper:#eef1ec; --sheet:#fbfcfa; --ink:#17221d; --soft:#5f6b65; --rule:#d6ddd5; --rule2:#e7ebe5;
+  --base:#b0741a; --scen:#2c3fa6; --scen-tint:#e9ecfa; --base-tint:#f8f0e0;
+  --good:#11794f; --bad:#c23b2a; --good-tint:rgba(17,121,79,.12); --bad-tint:rgba(194,59,42,.12);
+  --field:#fff6cf; --field-line:#e3d38a;
+  --num:"DIN Alternate","Bahnschrift","Roboto Condensed","Helvetica Neue","PingFang SC",Arial,sans-serif;
+  --text:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans SC",-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#111714; --sheet:#18201c; --ink:#e7ede9; --soft:#93a19a; --rule:#2b3731; --rule2:#222c27;
+  --base:#e0a544; --scen:#8ea0ff; --scen-tint:#1e2544; --base-tint:#2c2416;
+  --good:#4fcf95; --bad:#ff8672; --good-tint:rgba(79,207,149,.14); --bad-tint:rgba(255,134,114,.14);
+  --field:#2e2a14; --field-line:#5a5226;}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.55 var(--text)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--scen);outline-offset:1px}
+
+.page{max-width:1360px;margin:0 auto;padding:20px 20px 56px;display:grid;grid-template-columns:330px minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:980px){.page{grid-template-columns:1fr;padding:14px 12px 40px}}
+
+/* 左栏：参数 */
+.side{background:var(--sheet);border:1px solid var(--rule);border-radius:6px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+@media (max-width:980px){.side{position:static;max-height:none}}
+.side header{padding:16px 16px 12px;border-bottom:1px solid var(--rule)}
+.side h1{margin:0;font-size:17px;font-weight:700;letter-spacing:.02em}
+.side header p{margin:4px 0 0;color:var(--soft);font-size:12px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 16px 4px;font-size:12px;font-weight:700}
+.cols .cb{color:var(--base)}.cols .cs{color:var(--scen)}
+.field{padding:8px 16px;border-top:1px solid var(--rule2)}
+.field:first-of-type{border-top:0}
+.field .lab{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px;color:var(--soft);margin-bottom:5px}
+.field .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.in{width:100%;padding:6px 8px;background:var(--field);border:1px solid var(--field-line);border-radius:4px;text-align:right;font-family:var(--num);font-size:15px;font-variant-numeric:tabular-nums}
+.in.b{border-bottom:2px solid var(--base)}.in.s{border-bottom:2px solid var(--scen)}
+.side .shared{padding:8px 16px;border-top:1px solid var(--rule2);display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.side .shared label{font-size:12.5px;color:var(--soft);display:block;margin-bottom:5px}
+.side .acts{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--rule)}
+.btn{flex:1;padding:7px 10px;border:1px solid var(--rule);background:transparent;border-radius:4px;cursor:pointer;font-size:12.5px}
+.btn:hover{border-color:var(--ink)}
+.side .fine{margin:0;padding:0 16px 14px;color:var(--soft);font-size:11.5px;line-height:1.6}
+
+/* 右栏 */
+.main{display:grid;gap:20px;min-width:0}
+.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:6px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--rule)}
+.top .when{color:var(--soft);font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:5px 14px;cursor:pointer;font-family:var(--num);font-size:13px;border-left:1px solid var(--rule)}
+.seg button:first-child{border-left:0}
+.seg button.on{background:var(--ink);color:var(--sheet)}
+
+.hero{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:8px}
+@media (max-width:1180px){.hero{grid-template-columns:1fr}}
+.verdict{padding:22px 20px 18px}
+.verdict .q{font-size:13px;color:var(--soft)}
+.verdict .big{font-family:var(--num);font-size:clamp(44px,5.4vw,64px);line-height:1.02;font-weight:700;letter-spacing:-.01em;margin:6px 0 2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.verdict .unit{font-size:14px;color:var(--soft);font-family:var(--num)}
+.verdict dl{margin:16px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px}
+.verdict dt{color:var(--soft)}.verdict dd{margin:0;text-align:right;font-family:var(--num);font-size:16px;font-variant-numeric:tabular-nums}
+.verdict .tag{display:inline-block;width:14px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.verdict .tag.b{border-color:var(--base);border-top-style:dashed}.verdict .tag.s{border-color:var(--scen)}
+.chart{padding:14px 14px 8px 4px;min-width:0}
+.chart svg{width:100%;height:auto;display:block}
+
+.strip{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule)}
+.strip div.k{padding:14px 20px;border-left:1px solid var(--rule2)}
+.strip div.k:first-child{border-left:0}
+@media (max-width:760px){.strip{grid-template-columns:1fr 1fr}.strip div.k:nth-child(odd){border-left:0}.strip div.k:nth-child(n+3){border-top:1px solid var(--rule2)}}
+.k .t{font-size:12.5px;color:var(--soft)}
+.k .v{font-family:var(--num);font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+.k .m{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--soft);font-family:var(--num)}
+
+.good{color:var(--good)}.bad{color:var(--bad)}.nil{color:var(--soft)}
+.chip{display:inline-block;padding:0 7px;border-radius:3px;font-family:var(--num);font-size:13px;font-variant-numeric:tabular-nums}
+.chip.good{background:var(--good-tint)}.chip.bad{background:var(--bad-tint)}
+
+/* 明细表 */
+.tbl h2{margin:0;font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:860px}
+th,td{padding:7px 12px;text-align:right;white-space:nowrap}
+tbody td{border-top:1px solid var(--rule2);font-family:var(--num);font-size:15px;font-variant-numeric:tabular-nums}
+thead th{font-size:12px;font-weight:600;color:var(--soft);border-bottom:1px solid var(--rule)}
+thead tr:first-child th{border-bottom:0;padding-bottom:0;font-size:12.5px}
+th.l,td.l{text-align:left;font-family:var(--text);font-size:13.5px}
+thead th.gb{color:var(--base)}thead th.gs{color:var(--scen)}
+td.gb,th.gb{background:var(--base-tint)}td.gs,th.gs{background:var(--scen-tint)}
+td.strong{font-weight:700}
+td.days{color:var(--soft);font-size:13px}
+tr.mile td.l{font-weight:700}
+tr.mile td.l::after{content:attr(data-m);margin-left:8px;font-size:11px;font-weight:400;color:var(--soft);border:1px solid var(--rule);border-radius:3px;padding:0 5px}
+tfoot td{border-top:2px solid var(--ink);font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+td .in{width:112px;padding:4px 7px;font-size:14px}
+.switch{display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer;font-size:13px;font-weight:600}
+.switch input{position:absolute;opacity:0;width:0;height:0}
+.switch i{flex:none;width:38px;height:22px;border-radius:11px;background:var(--rule);position:relative;transition:background .15s}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--sheet);transition:left .15s}
+.switch input:checked+i{background:var(--scen)}
+.switch input:checked+i::after{left:19px}
+.switch input:focus-visible+i{outline:2px solid var(--scen);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.switch i,.switch i::after{transition:none}}
+.solo .cols,.solo .in.s,.solo [data-d],.solo .gs,.solo .dx,.solo .ox,.solo #copy,.solo .cmponly{display:none}
+.solo .field .pair{grid-template-columns:1fr}
+.solo table{min-width:520px}
+.solo .in.b{border-bottom-color:var(--scen)}
+.solo td.gb,.solo th.gb{background:transparent}.solo thead th.gb{color:var(--soft)}
+.foot{padding:12px 20px 16px;color:var(--soft);font-size:12px;border-top:1px solid var(--rule)}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <aside class="side" aria-label="参数">
+    <header>
+      <h1>存款预算</h1>
+      <p id="hint"></p>
+      <label class="switch"><input type="checkbox" id="cmp"><i></i><span>对比另一套方案</span></label>
+    </header>
+    <div class="cols"><span class="cb">基准方案</span><span class="cs">对比方案</span></div>
+    <div id="fields"></div>
+    <div class="shared">
+      <div><label for="date">首次发薪日</label><input class="in" type="date" id="date"></div>
+      <div><label for="months">推算月数</label><input class="in" inputmode="numeric" id="months"></div>
+    </div>
+    <div class="acts">
+      <button class="btn" id="copy">对比方案改回基准</button>
+      <button class="btn" id="reset">恢复默认值</button>
+    </div>
+    <p class="fine">首月房租默认 0，因为起算月的房租月初已缴。越南盾汇率取 2026-12-16 中间价约 26,038 取整，人民币汇率为自定。数字只保存在这台设备的浏览器里。</p>
+  </aside>
+
+  <main class="main">
+    <section class="sheet">
+      <div class="top">
+        <span class="when" id="when"></span>
+        <div class="seg" id="units" role="group" aria-label="显示货币">
+          <button data-u="USDT">USDT</button><button data-u="VND">VND</button><button data-u="CNY">CNY</button>
+        </div>
+      </div>
+      <div class="hero">
+        <div class="verdict" id="verdict"></div>
+        <div class="chart" id="chart"></div>
+      </div>
+      <div class="strip" id="strip"></div>
+    </section>
+
+    <section class="sheet tbl">
+      <div class="top"><h2>每月明细</h2><span class="when" id="tblunit"></span></div>
+      <div class="scroll"><table id="detail"></table></div>
+      <div class="foot">月底净余额 = 上月底余额 + 工资 − 当月开支。一次性开支（机票、春节、换手机等）按越南盾填在对应月份<span class="cmponly">，两个方案可以分别填</span>。未计换汇价差（P2P 通常 0.5–1%）和汇率波动。</div>
+    </section>
+  </main>
+</div>
+
+<script>
+const FIELDS=[ // key, 标签, 默认, 小数位, 增加是否有利(null=中性)
+  ["salary","月工资（USDT）",6050,0,true],
+  ["start","起始余额（USDT）",2000,0,true],
+  ["daily","每日生活费（VND）",1000000,0,false],
+  ["rent","每月房租（VND）",13000000,0,false],
+  ["rent1","首月房租（VND）",0,0,false],
+  ["claude","Claude 月费（USDT）",110,0,false],
+  ["vnd","1 USDT 换多少 VND",26000,0,null],
+  ["cny","1 USDT 换多少 CNY",6.6,2,null]];
+const DEF=()=>({date:"2027-02-10",months:13,unit:"USDT",compare:true,
+  base:Object.fromEntries(FIELDS.map(f=>[f[0],f[2]])),
+  scen:Object.assign(Object.fromEntries(FIELDS.map(f=>[f[0],f[2]])),{daily:500000}),
+  oneB:{},oneS:{}});
+const KEY="budget-compare-v1";
+let S=DEF();
+try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.base&&j.scen)S=Object.assign(DEF(),j)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const parse=v=>{const n=parseFloat(String(v).replace(/[,\s，]/g,""));return isFinite(n)?n:0};
+const f0=(n,d=0)=>n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const shown=(n,d)=>d?f0(n,d):f0(n);
+// 按单位显示：越南盾用 万 / 亿
+function fu(n,u){
+  if(u!=="VND")return f0(Math.round(n));
+  const a=Math.abs(n);
+  if(a>=1e8)return f0(n/1e8,2)+" 亿";
+  if(a>=1e4)return f0(Math.round(n/1e4))+" 万";
+  return f0(Math.round(n));
+}
+function dl(n,goodUp,u,chip){
+  const tiny=u==="VND"?5000:0.5;
+  if(Math.abs(n)<tiny)return '<span class="nil">–</span>';
+  const cls=goodUp===null?"nil":((n>0)===goodUp?"good":"bad");
+  return `<span class="${chip?"chip ":""}${cls}">${n>0?"+":"−"}${fu(Math.abs(n),u)}</span>`;
+}
+const conv=(u,x,p)=>u==="VND"?x*p.vnd:u==="CNY"?x*p.cny:x;
+
+function calc(p,one){
+  const [y,m,d]=S.date.split("-").map(Number);const rows=[];let bal=p.start;
+  for(let i=0;i<S.months;i++){
+    const first=new Date(y,m-1+i,1),dim=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+    const days=i===0?Math.max(dim-d+1,0):dim,key=first.getFullYear()+"-"+(first.getMonth()+1);
+    const expV=days*p.daily+(i===0?p.rent1:p.rent)+p.claude*p.vnd+parse(one[key]||0);
+    const exp=p.vnd?expV/p.vnd:0;bal+=p.salary-exp;
+    rows.push({key,y:first.getFullYear(),m:first.getMonth()+1,days,exp,bal});
+  }
+  return rows;
+}
+
+function buildFields(){
+  $("#fields").innerHTML=FIELDS.map(([k,label,,d])=>`<div class="field">
+    <div class="lab"><span>${label}</span><span data-d="${k}"></span></div>
+    <div class="pair">
+      <input class="in b" inputmode="decimal" aria-label="${label} 基准" data-s="base" data-k="${k}" data-dec="${d}" value="${shown(S.base[k],d)}">
+      <input class="in s" inputmode="decimal" aria-label="${label} 对比" data-s="scen" data-k="${k}" data-dec="${d}" value="${shown(S.scen[k],d)}">
+    </div></div>`).join("");
+  $("#date").value=S.date;$("#months").value=S.months;$("#cmp").checked=S.compare;
+  document.querySelectorAll("#units button").forEach(b=>b.classList.toggle("on",b.dataset.u===S.unit));
+}
+
+let builtFor="";
+function render(){
+  const cmp=S.compare,P=cmp?S.scen:S.base;
+  document.body.classList.toggle("solo",!cmp);
+  $("#hint").textContent=cmp?"左边填原计划，右边试新数字，结果马上更新。":"改任何数字，结果马上更新。";
+  const A=calc(S.base,S.oneB),B=cmp?calc(S.scen,S.oneS):A,u=S.unit,n=A.length,li=n-1,hi=Math.min(6,li);
+  FIELDS.forEach(([k,,,d,goodUp])=>{
+    const dv=P[k]-S.base[k];let h="";
+    if(Math.abs(dv)>1e-9){const cls=goodUp===null?"nil":((dv>0)===goodUp?"good":"bad");
+      h=`<span class="chip ${cls}">${dv>0?"+":"−"}${shown(Math.abs(dv),d)}</span>`}
+    $(`[data-d="${k}"]`).innerHTML=h;
+  });
+  const end=B[li],lab=r=>`${r.y} 年 ${r.m} 月底`;
+  const a1=conv(u,A[li].bal,S.base),b1=conv(u,B[li].bal,P),d1=b1-a1;
+  $("#when").textContent=`从 ${S.date.replace(/-/g,"/")} 起算，共 ${n} 个月`;
+  $("#tblunit").textContent=`金额单位：${u}`;
+  const same=Math.abs(d1)<(u==="VND"?5000:0.5);
+  $("#verdict").innerHTML=`
+    <div class="q">${!cmp?`到 ${lab(end)}，你会存下`:same?`到 ${lab(end)}，两个方案都会存下`:`到 ${lab(end)}，对比方案${d1>0?"多存":"少存"}`}</div>
+    <div class="big ${same?"":d1>0?"good":"bad"}">${fu(same?b1:Math.abs(d1),u)}</div>
+    <div class="unit">${u}</div>
+    <dl class="cmponly">
+      <dt><i class="tag s"></i>对比方案</dt><dd>${fu(b1,u)}</dd>
+      <dt><i class="tag b"></i>基准方案</dt><dd>${fu(a1,u)}</dd>
+    </dl>`;
+  // 指标条
+  const full=r=>r.slice(1),avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+  const eA=avg(full(A).map(r=>r.exp)),eB=avg(full(B).map(r=>r.exp)),sA=S.base.salary-eA,sB=P.salary-eB;
+  const rA=S.base.salary?sA/S.base.salary*100:0,rB=P.salary?sB/P.salary*100:0,dr=rB-rA;
+  const k=(t,a,b,goodUp)=>{const va=conv(u,a,S.base),vb=conv(u,b,P);
+    return `<div class="k"><div class="t">${t}</div><div class="v">${fu(vb,u)}</div><div class="m cmponly"><span>基准 ${fu(va,u)}</span>${dl(vb-va,goodUp,u)}</div></div>`};
+  $("#strip").innerHTML=
+    k(`${hi===6?"半年后":"期中"}净余额（${B[hi].m} 月底）`,A[hi].bal,B[hi].bal,true)+
+    k("平均每月开支",eA,eB,false)+k("平均每月结余",sA,sB,true)+
+    `<div class="k"><div class="t">储蓄率</div><div class="v">${f0(rB,1)}%</div><div class="m cmponly"><span>基准 ${f0(rA,1)}%</span>${
+      Math.abs(dr)<0.05?'<span class="nil">–</span>':`<span class="${dr>0?"good":"bad"}">${dr>0?"+":"−"}${f0(Math.abs(dr),1)} 点</span>`}</div></div>`;
+  // 明细：结构只在月份变化时重建，避免输入框失焦
+  const sig=S.date+"|"+n+"|"+cmp;
+  if(sig!==builtFor){
+    builtFor=sig;
+    $("#detail").innerHTML=`<thead>
+      <tr><th class="l" rowspan="2">月份</th><th rowspan="2">天数</th><th colspan="2" class="gb">${cmp?"基准方案":"金额"}</th><th colspan="2" class="gs">对比方案</th><th colspan="2" class="dx">增减</th><th colspan="${cmp?2:1}">一次性开支（VND）</th></tr>
+      <tr><th class="gb">当月开支</th><th class="gb">月底净余额</th><th class="gs">当月开支</th><th class="gs">月底净余额</th><th class="dx">当月开支</th><th class="dx">月底净余额</th><th>${cmp?"基准":"金额"}</th><th class="ox">对比</th></tr></thead>
+      <tbody>${A.map((a,i)=>`<tr data-i="${i}" class="${i===6||i===12?"mile":""}"><td class="l" ${i===6?'data-m="半年"':i===12?'data-m="一年"':""}>${a.y} 年 ${a.m} 月</td><td class="days">${a.days}</td>
+        <td class="gb"></td><td class="gb strong"></td><td class="gs"></td><td class="gs strong"></td><td class="dx"></td><td class="dx"></td>
+        <td><input class="in b" inputmode="numeric" placeholder="0" aria-label="${a.m}月一次性开支 基准" data-o="oneB" data-k="${a.key}" value="${S.oneB[a.key]?f0(parse(S.oneB[a.key])):""}"></td>
+        <td class="ox"><input class="in s" inputmode="numeric" placeholder="0" aria-label="${a.m}月一次性开支 对比" data-o="oneS" data-k="${a.key}" value="${S.oneS[a.key]?f0(parse(S.oneS[a.key])):""}"></td></tr>`).join("")}</tbody>
+      <tfoot><tr><td class="l">合计</td><td></td><td class="gb"></td><td class="gb"></td><td class="gs"></td><td class="gs"></td><td class="dx"></td><td class="dx"></td><td></td><td class="ox"></td></tr></tfoot>`;
+  }
+  let tA=0,tB=0;
+  A.forEach((a,i)=>{const b=B[i],c=$(`#detail tr[data-i="${i}"]`).children;
+    const ae=conv(u,a.exp,S.base),ab=conv(u,a.bal,S.base),be=conv(u,b.exp,P),bb=conv(u,b.bal,P);tA+=ae;tB+=be;
+    c[2].textContent=fu(ae,u);c[3].textContent=fu(ab,u);c[4].textContent=fu(be,u);c[5].textContent=fu(bb,u);
+    c[6].innerHTML=dl(be-ae,false,u);c[7].innerHTML=dl(bb-ab,true,u,true);});
+  const ft=$("#detail tfoot tr").children;ft[2].textContent=fu(tA,u);ft[4].textContent=fu(tB,u);ft[6].innerHTML=dl(tB-tA,false,u);
+  chart(A.map(r=>conv(u,r.bal,S.base)),B.map(r=>conv(u,r.bal,P)),A,u,cmp);
+}
+
+function chart(a,b,rows,u,cmp){
+  const W=820,H=330,L=64,R=18,T=16,Bm=34,n=a.length;
+  const mx=Math.max(...a,...b,1),mn=Math.min(...a,...b,0),span=(mx-mn)||1;
+  const mag=Math.pow(10,Math.floor(Math.log10(span))),q=span/mag,st=q>5?mag:q>2?mag/2:mag/5;
+  const y0=Math.floor(mn/st)*st,y1=Math.ceil(mx/st)*st;
+  const X=i=>L+(n>1?i*(W-L-R)/(n-1):0),Y=v=>T+(y1-v)*(H-T-Bm)/((y1-y0)||1);
+  const up=b[n-1]>=a[n-1];
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="两个方案的月底净余额走势">`;
+  for(let v=y0;v<=y1+st/1e3;v+=st)
+    s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule2)"/><text x="${L-10}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--soft)" style="font-family:var(--num)">${fu(v,u)}</text>`;
+  const every=Math.ceil(n/13);
+  rows.forEach((r,i)=>{if(i%every===0)s+=`<text x="${X(i)}" y="${H-10}" text-anchor="middle" font-size="12" fill="var(--soft)" style="font-family:var(--num)">${r.m===1||i===0?String(r.y).slice(2)+"/":""}${r.m}月</text>`});
+  const pa=a.map((v,i)=>X(i)+","+Y(v)),pb=b.map((v,i)=>X(i)+","+Y(v));
+  if(!cmp){
+    s+=`<polygon points="${X(0)},${Y(y0)} ${pb.join(" ")} ${X(n-1)},${Y(y0)}" fill="var(--scen-tint)"/><polyline fill="none" stroke="var(--scen)" stroke-width="3.5" stroke-linejoin="round" points="${pb.join(" ")}"/>`;
+    rows.forEach((r,i)=>{s+=`<circle cx="${X(i)}" cy="${Y(b[i])}" r="4.5" fill="var(--scen)"><title>${r.y}年${r.m}月底：${fu(b[i],u)} ${u}</title></circle>`});
+    $("#chart").innerHTML=s+"</svg>";return}
+  s+=`<polygon points="${pb.join(" ")} ${pa.slice().reverse().join(" ")}" fill="var(--${up?"good":"bad"}-tint)"/>`;
+  s+=`<polyline fill="none" stroke="var(--base)" stroke-width="2.5" stroke-dasharray="7 5" points="${pa.join(" ")}"/>`;
+  s+=`<polyline fill="none" stroke="var(--scen)" stroke-width="3.5" stroke-linejoin="round" points="${pb.join(" ")}"/>`;
+  rows.forEach((r,i)=>{
+    s+=`<rect x="${X(i)-4}" y="${Y(a[i])-4}" width="8" height="8" fill="var(--sheet)" stroke="var(--base)" stroke-width="2"><title>基准 ${r.y}年${r.m}月底：${fu(a[i],u)} ${u}</title></rect>`;
+    s+=`<circle cx="${X(i)}" cy="${Y(b[i])}" r="4.5" fill="var(--scen)"><title>对比 ${r.y}年${r.m}月底：${fu(b[i],u)} ${u}</title></circle>`});
+  s+=`<text x="${X(n-1)-12}" y="${Y(b[n-1])+(up?-12:22)}" text-anchor="end" font-size="13" font-weight="700" fill="var(--scen)">对比</text>`;
+  s+=`<text x="${X(n-1)-12}" y="${Y(a[n-1])+(up?22:-12)}" text-anchor="end" font-size="13" font-weight="700" fill="var(--base)">基准</text>`;
+  $("#chart").innerHTML=s+"</svg>";
+}
+
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.dataset.s)S[t.dataset.s][t.dataset.k]=parse(t.value);
+  else if(t.dataset.o)S[t.dataset.o][t.dataset.k]=parse(t.value);
+  else if(t.id==="date"){if(!t.value)return;S.date=t.value}
+  else if(t.id==="months"){const m=Math.round(parse(t.value));if(m<2||m>60)return;S.months=m}
+  else return;
+  save();render();
+});
+document.addEventListener("focusin",e=>{const t=e.target;if(t.dataset.s||t.dataset.o){const v=parse(t.value);t.value=v?String(v):"";t.select()}});
+document.addEventListener("focusout",e=>{const t=e.target;
+  if(t.dataset.s)t.value=shown(S[t.dataset.s][t.dataset.k],+t.dataset.dec);
+  else if(t.dataset.o){const v=parse(t.value);t.value=v?f0(v):""}
+  else if(t.id==="months")t.value=S.months;});
+$("#units").addEventListener("click",e=>{const u=e.target.dataset.u;if(!u)return;S.unit=u;
+  document.querySelectorAll("#units button").forEach(b=>b.classList.toggle("on",b.dataset.u===u));save();render()});
+$("#cmp").onchange=e=>{S.compare=e.target.checked;save();render()};
+$("#copy").onclick=()=>{S.scen=Object.assign({},S.base);S.oneS=Object.assign({},S.oneB);save();builtFor="";buildFields();render()};
+$("#reset").onclick=()=>{S=DEF();save();builtFor="";buildFields();render()};
+buildFields();render();
+</script>
+</body>
+</html>
